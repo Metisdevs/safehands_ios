@@ -1,20 +1,40 @@
 # Safe Hands for iOS
 
-A SwiftUI iOS shell for the Safe Hands Driver PWA. The app presents the production driver workspace inside `WKWebView`, so sign-in, trips, vehicle information, profile, and other driver workflows stay in sync with the web app.
+Native SwiftUI driver app for iPhone. It connects directly to the Safe Hands API; it does not embed the PWA or a browser view. The system `TabView` provides native tab navigation and uses Apple’s Liquid Glass appearance on supported iOS versions.
 
-## Open and install on your iPhone
+## Open and install on iPhone
 
-1. Open `Safe Hands.xcodeproj` in Xcode 26 or newer.
-2. Select the **Safe Hands** scheme and an iPhone simulator or your connected iPhone.
-3. For a physical device, select your Apple developer team under **Signing & Capabilities**. Xcode will provision the app for that device.
-4. Press **Run**. On iPhone, trust the developer profile if iOS asks.
+1. Open `Safe Hands.xcodeproj` in Xcode.
+2. Select the **Safe Hands** scheme and your connected iPhone.
+3. Under **Signing & Capabilities**, select your Apple developer team.
+4. Unlock the iPhone, trust this Mac if prompted, and press **Run**.
 
-The app currently opens `https://main.dc4k0gwwrmmjf.amplifyapp.com/driver-app`. It requires an internet connection and a valid driver account. It does not bundle or store backend credentials.
+The target supports iOS 16 and later. For a connected device, install its iOS platform support from Xcode **Settings → Components** if Xcode reports it missing.
 
-## Project structure
+## API configuration
+
+The default API base URL is `https://d7bz6uldwyvll.cloudfront.net`, matching the current PWA production configuration. To use another API, add `SAFEHANDS_API_BASE_URL` to the **Safe Hands → Run → Arguments → Environment Variables** scheme settings. The value must be an HTTPS origin without a trailing API path.
+
+The app signs drivers in with `POST /user/login`, confirms the session with `GET /user/me`, and refreshes expired access tokens through `POST /user/refresh`. Access and refresh tokens are kept in the iOS Keychain. Login checks for the `driver` role claim.
+
+The native client currently uses:
+
+- `GET /drivers/list_assigned_rides` for Home and Trips.
+- `POST /drivers/change_ride_status/{ride_id}` for ride outcomes.
+- `POST /drivers/report_client_incident/{ride_id}` and `POST /drivers/report_driver_incident/{driver_id}` for incident reports.
+- `GET /drivers/list_route_runs`, `GET /drivers/list_drivers`, and `GET /vehicles/get_vehicle/{vehicle_id}` for vehicle and profile details.
+
+## Source layout
 
 - `Safe Hands/Safe_HandsApp.swift` — app entry point.
-- `Safe Hands/ContentView.swift` — SwiftUI shell, network state, loading/error states, and the hosted driver PWA.
-- `Safe Hands/Assets.xcassets` — app icon and accent color assets.
+- `Safe Hands/ContentView.swift` — authenticated app flow and native system tab bar.
+- `Safe Hands/LoginView.swift` — native driver sign-in.
+- `Safe Hands/DriverViews.swift` — Home, Trips, Vehicle, Profile, ride details, and shared native components.
+- `Safe Hands/APIClient.swift` — API requests, bearer auth, error decoding, and refresh.
+- `Safe Hands/KeychainStore.swift` — secure token persistence.
+- `Safe Hands/SessionStore.swift` — authenticated driver state and API-backed data refresh.
+- `Safe Hands/Models.swift` — API response/request types.
+- `Safe Hands/AppConfiguration.swift` — environment-configurable API origin.
+- `Safe Hands/Assets.xcassets` — app icon and accent color.
 
-To point the app to another environment, update `SafeHandsConfiguration.startURL` in `ContentView.swift`. For distribution outside development installs, configure the app’s signing and provisioning in Xcode.
+The app needs internet access and a valid backend driver account. No backend credentials are bundled. Features without a supported backend contract are not silently written to local demo storage.
