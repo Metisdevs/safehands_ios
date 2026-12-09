@@ -6,7 +6,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if session.isSignedIn {
-                DriverTabView()
+                NavigationStack { PickupsView() }
             } else if session.isBusy && KeychainStore.load() != nil {
                 ProgressView("Restoring your session…")
             } else {
@@ -19,26 +19,10 @@ struct ContentView: View {
     }
 }
 
-struct DriverTabView: View {
-    var body: some View {
-        TabView {
-            NavigationStack { DriverHomeView() }
-                .tabItem { Label("Home", systemImage: "house.fill") }
-            NavigationStack { TripsView() }
-                .tabItem { Label("Trips", systemImage: "map.fill") }
-            NavigationStack { VehicleView() }
-                .tabItem { Label("Vehicle", systemImage: "car.fill") }
-            NavigationStack { DriverProfileView() }
-                .tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }
-        }
-        // Keep the system tab bar so iOS supplies its native Liquid Glass treatment.
-    }
-}
-
 enum SafeHandsStyle {
     static let teal = Color(red: 0.18, green: 0.47, blue: 0.59)
-    static let ink = Color(red: 0.09, green: 0.16, blue: 0.23)
-    static let muted = Color(red: 0.40, green: 0.47, blue: 0.55)
+    static let ink = Color.primary
+    static let muted = Color.secondary
     static let canvas = Color(uiColor: .systemGroupedBackground)
 }
 

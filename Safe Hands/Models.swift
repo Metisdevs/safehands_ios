@@ -61,6 +61,7 @@ struct RideAddress: Decodable, Hashable {
 }
 
 struct DriverRide: Decodable, Identifiable, Hashable {
+    let clientName: String?
     let id: String
     let clientID: String
     let serviceDate: String
@@ -75,6 +76,7 @@ struct DriverRide: Decodable, Identifiable, Hashable {
     let droppedOffAt: String?
     enum CodingKeys: String, CodingKey {
         case id, status, instructions
+        case clientName = "client_name"
         case clientID = "client_id"
         case serviceDate = "service_date"
         case serviceDirection = "service_direction"

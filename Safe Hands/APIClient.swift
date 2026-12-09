@@ -45,7 +45,14 @@ final class APIClient {
     }
 
     func assignedRides() async throws -> [DriverRide] {
-        try await send(path: "/drivers/list_assigned_rides?limit=100&offset=0")
+        var rides: [DriverRide] = []
+        var offset = 0
+        while true {
+            let page: [DriverRide] = try await send(path: "/drivers/list_assigned_rides?limit=100&offset=\(offset)")
+            rides.append(contentsOf: page)
+            if page.count < 100 { return rides }
+            offset += 100
+        }
     }
 
     func driverRecord() async throws -> [DriverRecord] {
@@ -104,7 +111,10 @@ final class APIClient {
         authenticated: Bool = true,
         retrying: Bool = false
     ) async throws -> T {
-        var request = URLRequest(url: AppConfiguration.apiBaseURL.appending(path: path))
+        guard let url = URL(string: path, relativeTo: AppConfiguration.apiBaseURL)?.absoluteURL else {
+            throw SafeHandsError.message("Invalid API URL.")
+        }
+        var request = URLRequest(url: url)
         request.httpMethod = method
         request.timeoutInterval = 30
         request.setValue("application/json", forHTTPHeaderField: "Accept")

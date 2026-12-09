@@ -1,6 +1,6 @@
 # Safe Hands for iOS
 
-Native SwiftUI driver app for iPhone. It connects directly to the Safe Hands API; it does not embed the PWA or a browser view. The system `TabView` provides native tab navigation and uses Apple’s Liquid Glass appearance on supported iOS versions.
+Native SwiftUI driver app for iPhone. It connects directly to the Safe Hands API; it does not embed the PWA or a browser view. The app opens directly into Pickups without bottom navigation. The initials button opens the driver profile. Screens and confirmation sheets follow the device’s light or dark appearance.
 
 ## Open and install on iPhone
 
@@ -27,7 +27,7 @@ The native client currently uses:
 ## Source layout
 
 - `Safe Hands/Safe_HandsApp.swift` — app entry point.
-- `Safe Hands/ContentView.swift` — authenticated app flow and native system tab bar.
+- `Safe Hands/ContentView.swift` — authenticated app flow and native navigation stack.
 - `Safe Hands/LoginView.swift` — native driver sign-in.
 - `Safe Hands/DriverViews.swift` — Home, Trips, Vehicle, Profile, ride details, and shared native components.
 - `Safe Hands/APIClient.swift` — API requests, bearer auth, error decoding, and refresh.
@@ -38,3 +38,8 @@ The native client currently uses:
 - `Safe Hands/Assets.xcassets` — app icon and accent color.
 
 The app needs internet access and a valid backend driver account. No backend credentials are bundled. Features without a supported backend contract are not silently written to local demo storage.
+
+## Pickup design
+The native Pickups tab uses scheduled cards, inline expandable actions, closed ride summaries, and native confirmation sheets. Cancellation collects a reason; completion and no-show send a descriptive API reason when the optional note is blank. Passenger names use `client_name` when supplied; missing names display Passenger rather than a raw ID.
+
+Assigned rides are fetched across all pages. API query parameters are preserved separately from the URL path. Pickup loading failures display a Retry action.
